@@ -430,5 +430,25 @@ int main()
             "the content beside a left float starts to its right");
     }
 
+    // Row 0.24: an empty inline box takes no width. Shrink-to-fit required `fitted > 0`, so a box with no
+    // content kept the whole remaining line and pushed its siblings onto the next one: `aaa<span></span>bbb`
+    // rendered on two lines. The page hit this as an empty span 726.0 wide, which moved a following run to
+    // x=24 with 276.2px of the line unused.
+    {
+        auto rendered = RenderDocument::create(
+            "<div style='width: 300px; font-size: 14px'>"
+            "<p style='margin: 0'>aaa<span></span>bbb</p></div>", "", 400);
+        auto const& block = *rendered.layout_root().children[0];
+        auto const& para = *block.children[0];
+        require(para.children.size() == 3, "the paragraph holds text, an empty span and text");
+        auto const& empty_span = *para.children[1];
+        require(empty_span.children.empty(), "the span really is empty");
+        require(empty_span.rect.width < 0.5f,
+            "an empty inline box takes no width rather than the rest of the line");
+        auto const& after = *para.children[2];
+        require(after.rect.y < 1.0f,
+            "the text after an empty inline box stays on the same line");
+    }
+
     return 0;
 }

@@ -849,6 +849,22 @@ mechanisms is wrong.
 
 ---
 
+## 7r. Shrink-to-fit has to accept zero
+
+- An inline box takes its width from what its content produced, not from the line it was given. The pass in
+  `layout.cpp` measures the children against the available width, then takes `fitted = extent - content.x`.
+- **The guard used to be `if (fitted > 0 && fitted < content_width)`.** `fitted` is already clamped at zero, so
+  the extra `> 0` did nothing for a normal box and everything for an empty one: a box with no content kept the
+  whole remaining line. `aaa<span></span>bbb` in a 300px container rendered as two lines, the span measuring
+  `w274.3` and the `bbb` after it dropping to the next line.
+- It is now `if (fitted < content_width)`. Row 0.24.
+- **Why it mattered beyond that fixture:** on a real page an empty span measured 726.0 wide, the run after it
+  was placed at x=24 with 276.2px of the line unused, and the line began with a comma. That is row 0.23's
+  symptom, and this fix does not close it - the page's empty span still measures 726.0 after the change, so it
+  reaches its width by another path. Row 0.23 stays open.
+
+---
+
 ## 8. Working in a shared environment
 
 This repo lives beside other browser projects worked on by other people.

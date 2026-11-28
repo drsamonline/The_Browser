@@ -1,8 +1,13 @@
 # Coverage — what this engine does and does not do
 
-**Snapshot, 2026-11-23; three layout rows corrected and one added 2026-11-27.** Every row was checked against the code on that date; the evidence column says
+**Snapshot, 2026-11-23; three layout rows corrected and one added 2026-11-27; fonts and empty inline boxes 2026-11-28.** Every row was checked against the code on that date; the evidence column says
 where. This is a *snapshot*, not an instrument: it does not move on its own, and it says nothing about how
 many real pages are affected by each gap.
+
+**2026-11-28 additions.** *Fonts:* the generic families (`sans-serif`, `serif`, `monospace`, `system-ui`) now
+resolve to system faces the way fontconfig would — `sans-serif` was the embedded DejaVu Sans, 440px against a
+browser's 385px for the same string, so every line broke early. *Inline layout:* an empty inline box now takes
+zero width instead of the whole remaining line.
 
 ## Why this file exists
 

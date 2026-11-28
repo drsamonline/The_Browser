@@ -414,7 +414,12 @@ void LayoutEngine::layout_node(LayoutNode& node, float x, float y, float availab
                 extent = std::max(extent, child->rect.x + child->rect.width);
             }
             float const fitted = std::max(0.0f, extent - node.box.content.x);
-            if (fitted > 0 && fitted < content_width) {
+            // `fitted` can be 0, and an empty inline box must take it: requiring `fitted > 0` left an empty
+            // <span> holding the whole remaining line, so its siblings were pushed onto the next line. A
+            // page's `<span>As of 2026</span><sup style="display:none"></sup><span></span>, the most used`
+            // produced an empty span 726.0 wide, the run after it started at x=24 with 276.2px of the line
+            // unused, and the line began with a comma (row 0.23).
+            if (fitted < content_width) {
                 content_width = fitted;
                 node.box.content.width = fitted;
             }
