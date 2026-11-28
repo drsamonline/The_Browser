@@ -1,5 +1,16 @@
 #include "WindowTestHarness.hpp"
 
+namespace {
+// std::system returns a status, and this build runs with -Werror, where
+// -Wunused-result turns "the reset command failed" into a compile error rather
+// than a fact nobody looked at. The fixture directory IS the test: a reset that
+// failed would leave another test's frames behind, so the status is checked.
+int run_command(const std::string& command)
+{
+    return std::system(command.c_str());
+}
+}  // namespace
+
 int main(int argc, char* argv[])
 {
     require(argc >= 2, "browser binary path argument");
@@ -117,7 +128,7 @@ int main(int argc, char* argv[])
     // frame itself is the assertion.
     {
         std::string directory = "/tmp/aetheris-hover-frames";
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        require(run_command(("rm -rf " + directory + " && mkdir -p " + directory).c_str()) == 0, "the fixture directory is reset");
         auto result = run_window(binary,
             "<html><head><title>Hover CSS</title><style>body{margin:0}"
             "div{width:400px;height:100px;background:#0000ff}#a:hover{background:#ff0000}"
@@ -160,7 +171,7 @@ int main(int argc, char* argv[])
     // the frame it produces is the only way to see this without a display.
     {
         std::string directory = "/tmp/aetheris-active-frames";
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        require(run_command(("rm -rf " + directory + " && mkdir -p " + directory).c_str()) == 0, "the fixture directory is reset");
         auto result = run_window(binary,
             "<html><head><title>Active</title><style>body{margin:0}"
             "div{width:400px;height:100px;background:#0000ff}#a:active{background:#00ff00}"
@@ -181,7 +192,7 @@ int main(int argc, char* argv[])
     // :focus-visible stayed "broken" for two sessions.
     {
         std::string directory = "/tmp/aetheris-tab-frames";
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        require(run_command(("rm -rf " + directory + " && mkdir -p " + directory).c_str()) == 0, "the fixture directory is reset");
         auto result = run_window(binary,
             "<html><head><title>Tab</title><style>body{margin:0}"
             "#a{width:400px;height:100px;background:#0000ff}"
@@ -216,7 +227,7 @@ int main(int argc, char* argv[])
     // different helpers.
     {
         std::string directory = "/tmp/aetheris-focus-within-frames";
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        require(run_command(("rm -rf " + directory + " && mkdir -p " + directory).c_str()) == 0, "the fixture directory is reset");
         auto result = run_window(binary,
             "<html><head><title>FW</title><style>body{margin:0}"
             "#outer{width:400px;height:200px;background:#0000ff}"
@@ -247,7 +258,7 @@ int main(int argc, char* argv[])
             "</style></head><body><input id='i' value='hello'></body></html>";
 
         std::string directory = "/tmp/aetheris-text-entry-frames";
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        require(run_command(("rm -rf " + directory + " && mkdir -p " + directory).c_str()) == 0, "the fixture directory is reset");
         auto clicked = run_window(binary, html, "--click 60 42", 3, directory);
         require(clicked.status == 0, "the text-entry click run exits cleanly");
         int on_field[3] = { 0, 0, 0 };
@@ -255,7 +266,7 @@ int main(int argc, char* argv[])
         require(is_magenta(on_field), "a pointer-focused input matches :focus-visible (text-entry clause)");
 
         directory = "/tmp/aetheris-text-entry-away-frames";
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        require(run_command(("rm -rf " + directory + " && mkdir -p " + directory).c_str()) == 0, "the fixture directory is reset");
         auto away = run_window(binary, html, "--click 600 300", 3, directory);
         require(away.status == 0, "the click-away run exits cleanly");
         int off_field[3] = { 0, 0, 0 };
@@ -313,7 +324,7 @@ int main(int argc, char* argv[])
     // attribute that IS observed must relayout, which is the case the gate alone would
     // have skipped if uses_attribute had stayed a stub.
     {
-        std::system("rm -rf /tmp/aetheris-attr-frames && mkdir -p /tmp/aetheris-attr-frames");
+        require(run_command("rm -rf /tmp/aetheris-attr-frames && mkdir -p /tmp/aetheris-attr-frames") == 0, "the fixture directory is reset");
         auto styled = run_window(binary,
             "<html><head><style>body{margin:0}div{width:400px;height:100px;background:#0000ff}"
             "[data-x]{background:#ff00ff}[data-y=one]{background:#00ff00}</style></head><body>"
@@ -348,7 +359,7 @@ int main(int argc, char* argv[])
     // one row per operator: magenta where it should match, blue where it should not.
     {
         std::string directory = "/tmp/aetheris-attr-ops-frames";
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        require(run_command(("rm -rf " + directory + " && mkdir -p " + directory).c_str()) == 0, "the fixture directory is reset");
         auto result = run_window(binary,
             "<html><head><style>body{margin:0}div{width:400px;height:60px;background:#0000ff}"
             "[class~=note]{background:#ff00ff}[lang|=en]{background:#ff00ff}"
@@ -415,7 +426,7 @@ int main(int argc, char* argv[])
 
         // Correctness: a class write that changes the background must repaint.
         std::string directory = "/tmp/aetheris-cache-class-frames";
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        require(run_command(("rm -rf " + directory + " && mkdir -p " + directory).c_str()) == 0, "the fixture directory is reset");
         auto repaint = run_window(binary,
             "<html><head><style>body{margin:0}div{width:400px;height:100px;background:#0000ff}"
             ".hot{background:#ff00ff}</style></head><body><div id='a'>A</div>"
