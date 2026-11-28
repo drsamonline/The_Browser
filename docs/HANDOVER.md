@@ -884,6 +884,24 @@ mechanisms is wrong.
 
 ---
 
+## 7t. `line-height` units, and why a bare number is special
+
+- `line-height` accepts a **bare number**, which is a *multiplier* of the font size, and lengths, which are
+  not. `line_height()` read the number out of the value and returned it for any unit, so a bare number was
+  right and `em`, `rem`, `%` and `px` all came back as the raw number.
+- Consequence on the reference page: `line-height: 1.4em` with `font-size: 88.4%` gave a **1.4px** line height
+  against a **14.14px** font. The figure caption came out as eight lines of 1.4px stacked on each other. It
+  was the worst band on the page, y 640-704 at 52.2% (row 0.26).
+- The fix keeps the bare number a multiplier and sends every other form through `css_length_px` with the font
+  size as the reference, so `em` and `%` resolve against the element's own size and `px` is absolute.
+- **`rem` still resolves against the element's own font size, not the root.** That is the limitation
+  `css_length_px` documents for the whole engine; this fix does not narrow it.
+- Result: **85.1% -> 86.2%**, the largest single fix of the session, with band 640-704 going **+13.2 points**
+  and every other band unchanged. A fix that moves one band by thirteen points and leaves eleven untouched is
+  the shape to look for - it means one thing was wrong, not many.
+
+---
+
 ## 8. Working in a shared environment
 
 This repo lives beside other browser projects worked on by other people.

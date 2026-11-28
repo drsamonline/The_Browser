@@ -217,5 +217,29 @@ int main()
             "a generated inline-block is as wide as a real one holding the same text");
     }
 
+    // Row 0.26: `line-height` with a unit is that length; a bare number is a multiplier of the font size.
+    // Reading the number out and returning it for any unit made `1.4em` a 1.4px line height, so a figure
+    // caption came out as eight lines of 1.4px stacked on each other instead of three lines of 19.8px.
+    {
+        StyleProperties style;
+        style.set("font-size", "16px");
+
+        style.set("line-height", "1.4em");
+        require(std::abs(TextLayout::line_height(style) - 22.4f) < 0.1f,
+            "1.4em is 22.4px at a 16px font, not 1.4px");
+        style.set("line-height", "1.4");
+        require(std::abs(TextLayout::line_height(style) - 22.4f) < 0.1f,
+            "a bare 1.4 is the same multiplier");
+        style.set("line-height", "150%");
+        require(std::abs(TextLayout::line_height(style) - 24.0f) < 0.1f,
+            "150% is 24px at a 16px font");
+        style.set("line-height", "20px");
+        require(std::abs(TextLayout::line_height(style) - 20.0f) < 0.1f,
+            "20px is 20px");
+        style.set("line-height", "normal");
+        require(std::abs(TextLayout::line_height(style) - 19.2f) < 0.1f,
+            "normal is 1.2x the font size");
+    }
+
     return 0;
 }

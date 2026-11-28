@@ -11,7 +11,30 @@
 namespace aetheris::rendering {
 std::string TextLayout::collapse_whitespace(std::string_view text,bool preserve){ if(preserve) return std::string(text); std::string result; bool pending=false; for(unsigned char c:text){ if(std::isspace(c)){ pending=!result.empty(); continue;} if(pending){result+=' ';pending=false;} result+=char(c);} return result; }
 float TextLayout::font_size(StyleProperties const& style){ return Font::from_style(style).metrics().size; }
-float TextLayout::line_height(StyleProperties const& style){ auto size=font_size(style); auto value=style.get("line-height"); if(!value||*value=="normal") return size*1.2f; char* end=nullptr; auto parsed=std::strtof(value->c_str(),&end); if(end==value->c_str()) return size*1.2f; if(end&&*end=='\0') return parsed*size; return parsed; }
+float TextLayout::line_height(StyleProperties const& style)
+{
+    auto const size = font_size(style);
+    auto const* value = style.get("line-height");
+    if (!value || *value == "normal")
+        return size * 1.2f;
+    // A bare number is a multiplier of the font size; every other form is a length, and `em` resolves
+    // against the font size too. Reading the number out and returning it for *any* unit made `1.4em` a
+    // 1.4px line height - a page's figure caption came out as eight lines of 1.4px stacked on each other
+    // instead of two lines of 19.8px (row 0.26). `rem` resolves against the element's own size here,
+    // which is the limitation css_length_px documents for the whole engine.
+    std::string text;
+    text.reserve(value->size());
+    for (char c : *value)
+        if (!std::isspace(static_cast<unsigned char>(c)))
+            text.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(c))));
+    char* end = nullptr;
+    float const number = std::strtof(text.c_str(), &end);
+    if (end == text.c_str())
+        return size * 1.2f;
+    if (end == text.c_str() + text.size())
+        return number * size;
+    return css_length_px(value, size, size * 1.2f);
+}
 namespace {
 
 // Whether the page asked for a word to be broken rather than allowed to overflow. Browsers overflow a word
