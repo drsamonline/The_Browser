@@ -865,6 +865,25 @@ mechanisms is wrong.
 
 ---
 
+## 7s. A run that starts mid-line continues at the line box's edge
+
+- `TextLayout::layout` places the wrapped lines of **one run**. It used to place every line at the run's own
+  `x`, which is only right when the run starts at the line's left edge.
+- A run beginning part-way along a line therefore indented all of its continuation lines to that x. On the
+  reference page a run starting at **473.8** put every line after it at 473.8 and left the left half of the
+  column empty; the same mechanism put a comma at the start of a line once row 0.24 stopped an empty span from
+  forcing a break (row 0.25).
+- `layout` now takes `continuation_x`. Lines after the first start there and are measured against
+  `x + available_width - continuation_x`; `layout_inline_children` passes the block's left edge.
+- **Judge this one by ink, not by the percentage.** The page went 41897 -> 41845, 52 pixels worse, while the
+  ink at y 600-704 moved left 1894 -> 3402 (reference 4689) and right 778 -> 768 (reference 710). The pixel
+  score falls because the text is now where it belongs and every other defect in it shows.
+- **This is the half of row 0.21 that mattered.** Row 0.21's branch carried the same `continuation_x` change
+  inside a much larger rewrite of the line model; that branch is parked, and this is the piece that earns its
+  place on its own.
+
+---
+
 ## 8. Working in a shared environment
 
 This repo lives beside other browser projects worked on by other people.

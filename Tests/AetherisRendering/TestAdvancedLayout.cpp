@@ -6,6 +6,8 @@
 #include <user_agent_stylesheet.hpp>
 
 #include <cstdlib>
+#include <functional>
+#include <map>
 #include <utility>
 #include <iostream>
 #include <string>
@@ -448,6 +450,35 @@ int main()
         auto const& after = *para.children[2];
         require(after.rect.y < 1.0f,
             "the text after an empty inline box stays on the same line");
+    }
+
+    // Row 0.25: a text run that starts part-way along a line continues at the line box's left edge. Its
+    // continuation lines used to be indented to the run's own x, so a run beginning at 473.8 put every line
+    // after it at 473.8 and left the left half of the column empty.
+    {
+        auto rendered = RenderDocument::create(
+            "<div style='width: 200px; font-size: 14px; line-height: 20px'>"
+            "<p style='margin: 0'><b>aa</b>bbbb cccc dddd eeee ffff gggg hhhh iiii jjjj kkkk llll mmmm nnnn</p></div>", "", 400);
+        auto const& block = *rendered.layout_root().children[0];
+        auto const& para = *block.children[0];
+        std::map<int, float> line_start;
+        std::function<void(LayoutNode const&)> collect = [&](LayoutNode const& n) {
+            for (auto const& fragment : n.text_fragments) {
+                int const key = static_cast<int>(fragment.rect.y);
+                auto found = line_start.find(key);
+                if (found == line_start.end() || fragment.rect.x < found->second)
+                    line_start[key] = fragment.rect.x;
+            }
+            for (auto const& child : n.children) collect(*child);
+        };
+        collect(para);
+        require(line_start.size() >= 3, "the fixture wraps onto at least three lines");
+        int index = 0;
+        for (auto const& [y, left] : line_start) {
+            if (index++ == 0) continue;
+            require(left < 1.0f,
+                "every line after the first starts at the line box's left edge, not the run's own x");
+        }
     }
 
     return 0;

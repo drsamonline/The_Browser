@@ -577,9 +577,12 @@ void LayoutEngine::layout_inline_children(LayoutNode& node, float x, float y, fl
             child->box.content.x = cursor_x;
             child->box.content.y = cursor_y;
             child->box.content.width = std::max(0.0f, run_limit - cursor_x);
+            // Lines after the first continue at this block's left edge, not at the run's own start: a run
+            // that begins part-way along a line must not indent its continuation lines to where it began
+            // (row 0.25).
             child->text_fragments = TextLayout::layout(
                 child_is_generated_text ? child->generated_text : child->dom_node->data,
-                cursor_x, cursor_y, std::max(0.0f, run_limit - cursor_x), child->style);
+                cursor_x, cursor_y, std::max(0.0f, run_limit - cursor_x), child->style, x);
             if (!child->text_fragments.empty()) {
                 line_is_open = true;
                 for (auto const& fragment : child->text_fragments) {

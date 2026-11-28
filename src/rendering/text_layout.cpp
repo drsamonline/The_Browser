@@ -84,7 +84,8 @@ float TextLayout::measure_text(std::string_view text,float,StyleProperties const
     // pen advances by and the width layout measures are one number rather than two that have to be kept
     // in step. Iterating bytes here made every non-ASCII character two to four glyphs wide.
     return std::max(0.0f,width); }
-std::vector<TextFragment> TextLayout::layout(std::string_view source, float x, float y, float available_width, StyleProperties const& style)
+std::vector<TextFragment> TextLayout::layout(std::string_view source, float x, float y, float available_width,
+    StyleProperties const& style, float continuation_x)
 {
     std::vector<TextFragment> out;
     auto const ws = style.get("white-space");
@@ -128,6 +129,12 @@ std::vector<TextFragment> TextLayout::layout(std::string_view source, float x, f
 
     // Wrap. A line that is already full takes the next word on the next line; `nowrap` and `pre-wrap`
     // never break here.
+    // Lines after the first start at `continuation_x`, so they have the room from there to the run's right
+    // edge. Without this a run beginning part-way along a line measured every one of its lines from its own
+    // start, and its continuation lines were indented to that x - on the real page a run starting at 473.8
+    // put every line after it at 473.8, leaving the left half of the column empty (row 0.25).
+    float const line_origin = continuation_x >= 0.0f ? continuation_x : x;
+    float const continuation_room = std::max(0.0f, x + available_width - line_origin);
     std::vector<std::vector<std::string>> wrapped;
     for (auto const& raw : lines) {
         std::vector<std::string> line;
@@ -135,7 +142,8 @@ std::vector<TextFragment> TextLayout::layout(std::string_view source, float x, f
         for (auto const& word : raw) {
             float ww = measure_text(word, size, style);
             float sp = line.empty() ? 0 : measure_text(" ", size, style);
-            if (!nowrap && !prewrap && !line.empty() && w + sp + ww > available_width) {
+            float const room = wrapped.empty() ? available_width : continuation_room;
+            if (!nowrap && !prewrap && !line.empty() && w + sp + ww > room) {
                 wrapped.push_back(line);
                 line.clear();
                 w = 0;
@@ -143,8 +151,8 @@ std::vector<TextFragment> TextLayout::layout(std::string_view source, float x, f
             }
             // A word that does not fit a line of its own. Browsers leave it overflowing; the properties
             // above ask for it to be broken instead, at offsets the shaper says are safe.
-            if (!nowrap && !prewrap && line.empty() && ww > available_width && allows_breaking_inside_words(style)) {
-                auto const pieces = break_word(word, available_width, size, style);
+            if (!nowrap && !prewrap && line.empty() && ww > room && allows_breaking_inside_words(style)) {
+                auto const pieces = break_word(word, room, size, style);
                 if (pieces.size() > 1) {
                     for (std::size_t index = 0; index + 1 < pieces.size(); ++index)
                         wrapped.push_back({ pieces[index] });
@@ -184,6 +192,7 @@ std::vector<TextFragment> TextLayout::layout(std::string_view source, float x, f
     else if (centred)
         align_to_right = false;
     float cy = y;
+    std::size_t placed = 0;
     for (auto const& line : wrapped) {
         std::vector<float> widths;
         widths.reserve(line.size());
@@ -193,11 +202,14 @@ std::vector<TextFragment> TextLayout::layout(std::string_view source, float x, f
             widths.push_back(w);
             width += w;
         }
-        float cx = x;
+        float const origin = placed == 0 ? x : line_origin;
+        float const room = placed == 0 ? available_width : continuation_room;
+        ++placed;
+        float cx = origin;
         if (centred)
-            cx = x + std::max(0.f, (available_width - width) / 2);
+            cx = origin + std::max(0.f, (room - width) / 2);
         else if (align_to_right)
-            cx = x + std::max(0.f, available_width - width);
+            cx = origin + std::max(0.f, room - width);
 
         std::vector<std::string_view> items;
         items.reserve(line.size());
