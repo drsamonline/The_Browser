@@ -896,6 +896,12 @@ mechanisms is wrong.
   size as the reference, so `em` and `%` resolve against the element's own size and `px` is absolute.
 - **`rem` still resolves against the element's own font size, not the root.** That is the limitation
   `css_length_px` documents for the whole engine; this fix does not narrow it.
+- **Which face `sans-serif` should be, answered by measurement (2026-11-30).** Chromium's `sans-serif` on
+  this machine resolves to Liberation Sans — 385px for the test string against Noto Sans's 405px — and it was
+  left open whether to prefer Liberation to close that gap. **Preferring Liberation measures 84.5% against
+  Noto's 86.2%**, so the page does not follow chromium's choice even where the string metric agrees. The
+  candidate order stays Noto first. Do not reopen this without measuring again: the argument for Liberation
+  is sound and the result is 829 pixels worse.
 - Result: **85.1% -> 86.2%**, the largest single fix of the session, with band 640-704 going **+13.2 points**
   and every other band unchanged. A fix that moves one band by thirteen points and leaves eleven untouched is
   the shape to look for - it means one thing was wrong, not many.
