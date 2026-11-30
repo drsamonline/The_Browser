@@ -481,5 +481,31 @@ int main()
         }
     }
 
+    // Row 0.27: a single space between two inline elements is one space, not two. The whitespace run
+    // already carries one space in its own rect, and the caller advanced `cursor_x` for it as well, so the
+    // two links came out 7.4px apart where a space is 3.7px - the page's figure caption read
+    // "Wikipedia  web page". The control is the same two words inside one run, which cannot double count.
+    {
+        auto right_of_second_word = [](std::string const& body) {
+            auto rendered = RenderDocument::create(
+                "<div style='width: 300px; font-size: 14px'><p style='margin: 0'>" + body + "</p></div>", "", 400);
+            float found = -1.0f;
+            std::function<void(LayoutNode const&)> collect = [&](LayoutNode const& n) {
+                for (auto const& fragment : n.text_fragments)
+                    if (fragment.text == "beta")
+                        found = fragment.rect.x;
+                for (auto const& child : n.children) collect(*child);
+            };
+            collect(*rendered.layout_root().children[0]);
+            return found;
+        };
+        float const control = right_of_second_word("alpha beta");
+        float const linked = right_of_second_word("<a>alpha</a> <a>beta</a>");
+        require(control > 0.0f, "the control placed its second word");
+        require(linked > 0.0f, "the linked version placed its second word");
+        require(std::abs(control - linked) < 1.0f,
+            "a space between two inline elements advances by one space, not two");
+    }
+
     return 0;
 }

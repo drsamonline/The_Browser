@@ -1,6 +1,6 @@
 # Coverage — what this engine does and does not do
 
-**Snapshot, 2026-11-23; three layout rows corrected and one added 2026-11-27; fonts and inline boxes 2026-11-28; continuation lines and line-height units 2026-11-29.** Every row was checked against the code on that date; the evidence column says
+**Snapshot, 2026-11-23; three layout rows corrected and one added 2026-11-27; fonts and inline boxes 2026-11-28; continuation lines and line-height units 2026-11-29; collapsed whitespace 2026-11-30.** Every row was checked against the code on that date; the evidence column says
 where. This is a *snapshot*, not an instrument: it does not move on its own, and it says nothing about how
 many real pages are affected by each gap.
 

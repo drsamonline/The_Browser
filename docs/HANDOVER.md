@@ -902,6 +902,25 @@ mechanisms is wrong.
 
 ---
 
+## 7u. A collapsed space contributes no width of its own
+
+- Upstream's rule, and the one to follow: a collapsed whitespace run contributes **only its element's edges**.
+  `LineBuilder::append_start_edges_of_collapsed_whitespace` (`Rust/src/layout/line_builder.rs:759-770`)
+  advances the line by `margin + border + padding` and only when they are non-zero. The space itself is never
+  a box.
+- `layout_inline_children` had two mechanisms for the same space. Row 0.19 added
+  `cursor_x += space_advance` for a run that starts with a space, because `TextLayout` drops a leading space
+  (it only emits spaces between two words of its own run). But a run that is **nothing but whitespace** already
+  carries one space in its own rect, so the advance counted it twice: two links separated by one space came out
+  **7.4px** apart where a space is **3.7px**, and the figure caption read "Wikipedia  web page" (row 0.27).
+- The advance is now skipped for a whitespace-only run. Runs like " displaying the" still need it.
+- **Page effect: none.** 42385 -> 42373 pixels and no band moved by more than 0.3 points. This is a
+  correctness fix, not a page move, and it was landed as one.
+- **Writing a test for spacing:** do not hardcode a space width. Compare the position of a word inside one run
+  against the same word after an inline element - the control makes the assertion font-independent.
+
+---
+
 ## 8. Working in a shared environment
 
 This repo lives beside other browser projects worked on by other people.

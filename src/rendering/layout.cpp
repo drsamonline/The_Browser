@@ -564,9 +564,18 @@ void LayoutEngine::layout_inline_children(LayoutNode& node, float x, float y, fl
                     || next.display == LayoutDisplay::InlineBlock;
                 break;
             }
+            // A run of nothing but whitespace is already one space wide in its own rect, which
+            // `cursor_x = child->rect.x + child->rect.width` below accounts for. Advancing here as well
+            // counted the space twice: between two links separated by a single space, the page's figure
+            // caption rendered "Wikipedia  web page" with two 3.7px gaps where a space is 3.7 wide
+            // (row 0.27). The advance is still needed for a run like " displaying the", whose leading
+            // space TextLayout drops because it only emits spaces between two words of its own run.
+            bool const run_is_whitespace_only = !run_text.empty()
+                && std::all_of(run_text.begin(), run_text.end(),
+                    [](char c) { return std::isspace(static_cast<unsigned char>(c)) != 0; });
             // `cursor_x > x` is the same "something is already on this line" test the wrap decision below
             // uses: at the start of a line a leading space collapses away entirely.
-            if (run_starts_in_space && cursor_x > x)
+            if (run_starts_in_space && cursor_x > x && !run_is_whitespace_only)
                 cursor_x += space_advance;
             float run_left = 0;
             float run_right = 0;
