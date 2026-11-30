@@ -927,6 +927,20 @@ mechanisms is wrong.
 
 ---
 
+## 7v. The `hidden` attribute is a UA rule, not a declaration
+
+- `hidden` never reaches the cascade, so a check in the style pipeline cannot see it. The UA rules live in
+  `display_for` (`layout.cpp`), beside the `<head>`/`<title>`/`<script>` list, and that is where it belongs.
+- Upstream's rule: `[hidden]:not([hidden=until-found i]) { display: none }`, `Libraries/LibWeb/CSS/Default.css:324-326`,
+  with `embed[hidden]` as the one exception (it stays `inline` at zero size).
+- **Deviation to remember:** `until-found` is `content-visibility: hidden` upstream. This engine has no
+  `content-visibility`, so `until-found` is treated as hidden too. That is closer to right than rendering it,
+  but it is a deviation and it is recorded as one.
+- Page effect: none. The reference page carries no `hidden` attribute, so there was nothing to measure - the
+  same standing as rows 0.18, 0.24 and 0.27.
+
+---
+
 ## 8. Working in a shared environment
 
 This repo lives beside other browser projects worked on by other people.

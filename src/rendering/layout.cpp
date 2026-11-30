@@ -145,6 +145,14 @@ LayoutDisplay LayoutTreeBuilder::display_for(DomNode const& node, StylePropertie
             || node.name == "link" || node.name == "style" || node.name == "script"
             || node.name == "base" || node.name == "noscript")
             return LayoutDisplay::None;
+        // https://html.spec.whatwg.org/#the-hidden-attribute - the UA stylesheet's
+        // `[hidden]:not([hidden=until-found i]) { display: none }`, which is what upstream writes at
+        // Libraries/LibWeb/CSS/Default.css:324-326. It is an attribute rather than a declaration, so it never
+        // reaches the cascade and the check belongs here beside the other UA rules (row 0.28).
+        // `until-found` is `content-visibility: hidden` upstream, which this engine does not implement; it is
+        // treated as hidden too, because a box that must not be painted is closer to `none` than to visible.
+        if (node.attribute("hidden"))
+            return LayoutDisplay::None;
     }
     if (auto value = style.get("display")) {
         if (*value == "none")

@@ -507,5 +507,37 @@ int main()
             "a space between two inline elements advances by one space, not two");
     }
 
+    // Row 0.28: the `hidden` attribute is `display: none` from the UA stylesheet, not a declaration, so it never
+    // reaches the cascade. Upstream writes the rule at Libraries/LibWeb/CSS/Default.css:324-326:
+    // `[hidden]:not([hidden=until-found i]) { display: none }`.
+    {
+        auto rendered = RenderDocument::create(
+            "<div style='width: 300px; font-size: 14px'>"
+            "<p style='margin: 0'>aaa<span hidden>HIDDEN</span>bbb</p></div>", "", 400);
+        bool saw_hidden_text = false;
+        std::function<void(LayoutNode const&)> collect = [&](LayoutNode const& n) {
+            for (auto const& fragment : n.text_fragments)
+                if (fragment.text.find("HIDDEN") != std::string::npos)
+                    saw_hidden_text = true;
+            for (auto const& child : n.children) collect(*child);
+        };
+        collect(*rendered.layout_root().children[0]);
+        require(!saw_hidden_text, "an element with the hidden attribute is not laid out");
+
+        // A bare attribute and an empty value are both "hidden"; the value is not consulted.
+        auto valued = RenderDocument::create(
+            "<div style='width: 300px; font-size: 14px'>"
+            "<p style='margin: 0'>aaa<span hidden=''>HIDDEN</span>bbb</p></div>", "", 400);
+        saw_hidden_text = false;
+        collect = [&](LayoutNode const& n) {
+            for (auto const& fragment : n.text_fragments)
+                if (fragment.text.find("HIDDEN") != std::string::npos)
+                    saw_hidden_text = true;
+            for (auto const& child : n.children) collect(*child);
+        };
+        collect(*valued.layout_root().children[0]);
+        require(!saw_hidden_text, "hidden with an empty value hides too");
+    }
+
     return 0;
 }
