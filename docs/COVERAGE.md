@@ -55,6 +55,7 @@ are at the bottom.
 | `transform` (translate/scale) | done | paint pass |
 | `box-shadow` | done for outer shadows, 2026-11-26 — a list, `none` paints nothing, the colour may appear anywhere and defaults to `currentColor`, and the shadow is clipped to outside the border box. Not done: `inset` shadows, spread, and a real blur (the radius is read and drawn as a spread) | `render_tree.cpp`, `software_surface.cpp`, `AetherisAdvancedPainting` |
 | `position: sticky` | done, 2026-11-23 — shifted at paint time, clamped to the containing block; `top` and `bottom` both read, `top` wins when they conflict | `render_tree.cpp`, `paint_executor.cpp` |
+| UA never-painted elements (`head`, `title`, `meta`, `link`, `style`, `script`, `base`, `noscript`, `param`, `rp`, `noframes`) | done, 2026-11-30 - `display_for` returns `LayoutDisplay::None` for them, so nothing inside them is laid out. `<template>` is dropped by the parser rather than listed here | `LayoutTreeBuilder::display_for` in `layout.cpp`, `AetherisAdvancedLayout` |
 | `visibility` | done, 2026-11-18 — inherited, per-box, `collapse` as `hidden` | `RenderTree::emit()` |
 
 ## Layout

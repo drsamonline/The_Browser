@@ -539,5 +539,28 @@ int main()
         require(!saw_hidden_text, "hidden with an empty value hides too");
     }
 
+    // Row 0.29: `param`, `rp` and `noframes` are never painted. Upstream's UA stylesheet lists them with the
+    // other display:none elements (Libraries/LibWeb/CSS/Default.css:320-322), and this engine laid out their
+    // contents as text. `<template>` is already dropped by the parser and is not part of this.
+    {
+        // `param` is a void element, so text written after it is a sibling and not its content - hiding the
+        // element cannot hide that, and a fixture that expected it to would be testing the parser's void-element
+        // rule rather than this row. `rp` and `noframes` are normal elements and do hold content.
+        for (char const* tag : { "rp", "noframes" }) {
+            auto rendered = RenderDocument::create(
+                "<div style='width: 300px; font-size: 14px'><p style='margin: 0'>aaa<" + std::string(tag)
+                    + ">NEVERPAINTED</" + std::string(tag) + ">bbb</p></div>", "", 400);
+            bool saw = false;
+            std::function<void(LayoutNode const&)> collect = [&](LayoutNode const& n) {
+                for (auto const& fragment : n.text_fragments)
+                    if (fragment.text.find("NEVERPAINTED") != std::string::npos)
+                        saw = true;
+                for (auto const& child : n.children) collect(*child);
+            };
+            collect(*rendered.layout_root().children[0]);
+            require(!saw, "an element the UA stylesheet never paints is not laid out");
+        }
+    }
+
     return 0;
 }

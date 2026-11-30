@@ -941,6 +941,28 @@ mechanisms is wrong.
 
 ---
 
+## 7w. The UA stylesheet's never-painted elements
+
+- `display_for` (`src/rendering/layout.cpp`) holds the list of elements the engine never paints. It named
+  `head`, `title`, `meta`, `link`, `style`, `script`, `base` and `noscript`; `param`, `rp` and `noframes` were
+  absent, so the engine built boxes for them and laid their contents out as text. Row 0.29 adds the three.
+- Upstream's list, read first: `noframes, param, rp, script, style, template, title` as `display: none`,
+  `Libraries/LibWeb/CSS/Default.css:320-322`. `head`, `meta`, `link`, `base` and `noscript` stay here too,
+  because this engine builds their boxes where upstream does not - the list is a superset on purpose.
+- **`<template>` is deliberately absent.** The parser already drops it, so it never reaches layout. Adding it
+  here would be a second mechanism for something already handled, and it would hide a parser change from the
+  fixture that should catch it.
+- **`param` is a void element, and that shapes the test.** Text written after `<param>` is a *sibling* of it,
+  not its content, so hiding the element cannot hide that text. A fixture that put text inside `param` and
+  expected it to vanish would be testing the parser's void-element rule, not this row - that mistake was made
+  and corrected. The fixture covers `rp` and `noframes`, which are normal elements and do hold content.
+- **Proof both ways:** with the rule the fixture passes; with the three names removed it fails with *"an element
+  the UA stylesheet never paints is not laid out"*. Both directions were watched.
+- Page effect: none - 42373/49152 unchanged. The reference page contains no `param`, `rp`, `noframes` or
+  `template`, so there was nothing to measure. Same standing as rows 0.18, 0.24, 0.27 and 0.28.
+
+---
+
 ## 8. Working in a shared environment
 
 This repo lives beside other browser projects worked on by other people.

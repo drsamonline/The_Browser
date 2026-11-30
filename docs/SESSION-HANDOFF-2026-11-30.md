@@ -5,6 +5,7 @@
 | row | commit | what |
 | --- | --- | --- |
 | 0.27 | this commit | a space between two inline elements was counted twice |
+| 0.29 | this commit | three elements the UA stylesheet never paints were laid out |
 
 Previous days: 0.22 (system fonts), 0.24 (empty inline box), 0.25 (continuation lines), 0.26 (line-height
 units), 0.23 closed.

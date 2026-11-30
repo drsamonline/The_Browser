@@ -141,9 +141,14 @@ LayoutDisplay LayoutTreeBuilder::display_for(DomNode const& node, StylePropertie
     // Document metadata is never painted: <head> and its contents carry the
     // title, styles and links, not visible text.
     if (node.type == DomNodeType::Element) {
+        // The UA stylesheet's never-painted elements. `noframes, param, rp, script, style, template, title` is
+        // upstream's list (Libraries/LibWeb/CSS/Default.css:320-322); `head`, `meta`, `link`, `base` and
+        // `noscript` are here too because this engine builds their boxes where upstream does not (row 0.29).
+        // `<template>` is already dropped by the parser, so it is not in this list.
         if (node.name == "head" || node.name == "title" || node.name == "meta"
             || node.name == "link" || node.name == "style" || node.name == "script"
-            || node.name == "base" || node.name == "noscript")
+            || node.name == "base" || node.name == "noscript"
+            || node.name == "param" || node.name == "rp" || node.name == "noframes")
             return LayoutDisplay::None;
         // https://html.spec.whatwg.org/#the-hidden-attribute - the UA stylesheet's
         // `[hidden]:not([hidden=until-found i]) { display: none }`, which is what upstream writes at
