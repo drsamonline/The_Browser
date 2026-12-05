@@ -64,7 +64,7 @@ int main(int argc, char* argv[])
                 { { 0, 255, 0 }, { 0, 255, 0 }, { 255, 0, 255 }, { 255, 0, 255 } } },
         };
         for (auto const& stripe_case : stripe_cases) {
-            std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+            reset_frames_directory(directory);
             auto result = run_window(binary, stripe_case.html, "", 2, directory);
             std::string const message = std::string("the sibling run for ") + stripe_case.what + " exits cleanly";
             require(result.status == 0, message.c_str());
@@ -91,7 +91,7 @@ int main(int argc, char* argv[])
             { "[data-mode=LIST] stays case-sensitive", "div[data-mode=LIST]{background:#ff00ff}", false, false },
         };
         for (auto const& attr_case : attr_cases) {
-            std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+            reset_frames_directory(directory);
             std::string const html = "<html><head><title>Attr</title><style>body{margin:0}"
                 "div{width:400px;height:10px;background:#00ff00}" + attr_case.rule +
                 "</style></head><body><div data-mode='list'>a</div><div data-mode='grid'>b</div></body></html>";
@@ -107,7 +107,7 @@ int main(int argc, char* argv[])
         }
 
         // Form states: three controls, one of each state, borderless so the probe steps land on them.
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        reset_frames_directory(directory);
         auto forms = run_window(binary,
             "<html><head><title>Forms</title><style>body{margin:0}"
             "input{display:block;margin:0;padding:0;border:0;width:100px;height:20px;background:#00ff00}"
@@ -125,7 +125,7 @@ int main(int argc, char* argv[])
                     && rgb[2] == form_expected[row][2],
                 ":checked, :disabled and :placeholder-shown each style their own control");
         }
-        std::system(("rm -rf " + directory).c_str());
+        run_shell("rm -rf " + directory);
     }
 
     // Custom properties and var(). Upstream resolves them at style-resolution time against an
@@ -159,7 +159,7 @@ int main(int argc, char* argv[])
                 "<div id='outer'><div class='box' style='height:100px'></div></div>", { 255, 0, 255 } },
         };
         for (auto const& var_case : cases) {
-            std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+            reset_frames_directory(directory);
             std::string const html = "<html><head><title>Var</title><style>body{margin:0}"
                 + var_case.css + "</style></head><body>" + var_case.body + "</body></html>";
             auto result = run_window(binary, html, "", 2, directory);
@@ -179,14 +179,14 @@ int main(int argc, char* argv[])
             ":root{--a:var(--b);--b:var(--a)}.box{width:400px;height:100px;background:var(--a)}"
             "</style></head><body><div class='box'></div></body></html>", "", 2, directory);
         require(cycle.status == 0, "a var() cycle terminates instead of recursing forever");
-        std::system(("rm -rf " + directory).c_str());
+        run_shell("rm -rf " + directory);
     }
 
     // The structural pseudo-class set. Each rule is asserted on a row it must match and on rows it
     // must not, so every assertion can come out the other way.
     {
         std::string const directory = "aetheris-pseudo-frames";
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        reset_frames_directory(directory);
         auto result = run_window(binary,
             "<html><head><title>Pseudo classes</title><style>body{margin:0}"
             "div{width:400px;height:10px;background:#00ff00}"
@@ -318,7 +318,7 @@ int main(int argc, char* argv[])
                 { { 0, 255, 0 }, { 0, 255, 0 }, { 0, 255, 0 }, { 0, 255, 0 } } },
         };
         for (auto const& has_case : cases) {
-            std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+            reset_frames_directory(directory);
             std::string const html = "<html><head><title>Has sibling</title><style>body{margin:0}"
                 ".r{width:400px;height:10px;background:#00ff00}.x{width:10px;height:10px;background:#0000ff}"
                 + has_case.rule + "</style></head><body>" + has_case.body + "</body></html>";
@@ -336,7 +336,7 @@ int main(int argc, char* argv[])
 
         // The invalidation: a following sibling gaining the class must restyle the row before it.
         // Without the sibling dirty this stayed green, which is the stale style the row exists for.
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        reset_frames_directory(directory);
         auto mutated = run_window(binary,
             "<html><head><title>Has sibling mutation</title><style>body{margin:0}"
             ".r{width:400px;height:10px;background:#00ff00}.x{width:10px;height:10px;background:#0000ff}"
@@ -349,7 +349,7 @@ int main(int argc, char* argv[])
         int restyled[3] = { 0, 0, 0 };
         require(frame_pixel(directory, 200, 34 + 5, restyled), "the restyled row is readable");
         require(is_magenta(restyled), "a sibling gaining a class restyles the row before it");
-        std::system(("rm -rf " + directory).c_str());
+        run_shell("rm -rf " + directory);
     }
 
     // `:has(<relative selector list>)`. Upstream matches it with matches_relative(list, anchor,
@@ -422,7 +422,7 @@ int main(int argc, char* argv[])
         require(frame_pixel(directory, 200, 34 + 15, second), "the :not second pixel is readable");
         require(is_green(first), "div:not(:first-child) does not match the first div");
         require(is_blue(second), "div:not(:first-child) matches the second");
-        std::system(("rm -rf " + directory).c_str());
+        run_shell("rm -rf " + directory);
     }
 
     // A structural change invalidates the child sequence it changed, not the document. Upstream
@@ -504,7 +504,7 @@ int main(int argc, char* argv[])
                 true },
         };
         for (auto const& empty_case : cases) {
-            std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+            reset_frames_directory(directory);
             auto result = run_window(binary, empty_case.html, "", 2, directory);
             std::string const message = std::string("the :empty run for ") + empty_case.what + " exits cleanly";
             require(result.status == 0, message.c_str());
@@ -515,7 +515,7 @@ int main(int argc, char* argv[])
             else
                 require(is_magenta(box_pixel), empty_case.what);
         }
-        std::system(("rm -rf " + directory).c_str());
+        run_shell("rm -rf " + directory);
     }
 
     // A click is not a layout. dispatch_click_at() used to call relayout() unconditionally, and
@@ -672,8 +672,8 @@ int main(int argc, char* argv[])
         std::string const mutated_directory = "aetheris-reftest-mutated";
         std::string const reference_directory = "aetheris-reftest-reference";
         for (auto const& run : runs) {
-            std::system(("rm -rf " + mutated_directory + " && mkdir -p " + mutated_directory).c_str());
-            std::system(("rm -rf " + reference_directory + " && mkdir -p " + reference_directory).c_str());
+            reset_frames_directory(mutated_directory);
+            reset_frames_directory(reference_directory);
             auto mutated = run_window(binary, run.mutated, "", 3, mutated_directory);
             std::string const input_message = std::string("the reftest input for ") + run.what + " exits cleanly";
             if (mutated.status != 0) {
@@ -686,7 +686,7 @@ int main(int argc, char* argv[])
             require(reference.status == 0, reference_message.c_str());
             require(frames_match_below_chrome(mutated_directory, reference_directory, 34), run.what);
         }
-        std::system(("rm -rf " + mutated_directory + " && rm -rf " + reference_directory).c_str());
+        run_shell("rm -rf " + mutated_directory + " && rm -rf " + reference_directory);
     }
 
     // The style cache survives an interaction-state change: only the elements whose
@@ -696,7 +696,7 @@ int main(int argc, char* argv[])
     {
         // A hover that changes only a background: one relayout, still one layout.
         std::string directory = "aetheris-state-frames";
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        reset_frames_directory(directory);
         auto paint = run_window(binary,
             "<html><head><title>State paint</title><style>body{margin:0}"
             "#a{width:400px;height:100px;background:#0000ff}#a:hover{background:#ff00ff}"
@@ -751,7 +751,7 @@ int main(int argc, char* argv[])
             "and it still relayouts, so the hover is not dropped");
 
         // A descendant selector on a hovered ancestor: the subtree is dirty too.
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        reset_frames_directory(directory);
         auto descendant = run_window(binary,
             "<html><head><title>State descendant</title><style>body{margin:0}"
             "#card{width:400px;height:100px;background:#0000ff}"
@@ -772,7 +772,7 @@ int main(int argc, char* argv[])
         // `:focus-within` is the one pseudo-class that propagates to ancestors, so a focus
         // move has to restyle the chain above - and a descendant of that ancestor that is a
         // sibling of the focused element, which is the case a chain-only dirty set misses.
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        reset_frames_directory(directory);
         auto within = run_window(binary,
             "<html><head><title>State focus-within</title><style>body{margin:0}"
             "#card{width:400px;height:200px;background:#0000ff}"
@@ -818,7 +818,7 @@ int main(int argc, char* argv[])
 
             // A rule of that shape exists, but the focus is outside the card, so the card's
             // subtree is not dirty - the sheet-wide answer would have dirtied the page.
-            std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+            reset_frames_directory(directory);
             auto outside = run_window(binary,
                 page + "#card:focus-within .title{background:#ff00ff}" + body,
                 "--focus-key 50 149", 3, directory);
@@ -833,7 +833,7 @@ int main(int argc, char* argv[])
             require(is_green(untouched), "a card that is not focus-within keeps its title");
 
             // The same rule, focus inside the card: cheap, and the title must restyle.
-            std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+            reset_frames_directory(directory);
             auto inside = run_window(binary,
                 page + "#card:focus-within .title{background:#ff00ff}" + body,
                 "--focus-key 50 74", 3, directory);
@@ -854,11 +854,11 @@ int main(int argc, char* argv[])
             int coarse_resolves = summary_count(coarse.output, ", resolves: ");
             require(coarse_resolves > 200,
                 "a :focus-within rule on body re-resolves the page");
-            std::system(("rm -rf " + directory).c_str());
+            run_shell("rm -rf " + directory);
         }
 
         // `:active` is a separate branch of the same switch and must take the same path.
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        reset_frames_directory(directory);
         auto pressed = run_window(binary,
             "<html><head><title>State active</title><style>body{margin:0}"
             "#a{width:400px;height:100px;background:#0000ff}#a:active{background:#ff00ff}"
@@ -883,14 +883,14 @@ int main(int argc, char* argv[])
         require(within_width.status == 0, "the focus-within width run exits cleanly");
         require(summary_count(within_width.output, ", layouts: ") == 2,
             "a focus change that changes width does run the layout engine");
-        std::system(("rm -rf " + directory).c_str());
+        run_shell("rm -rf " + directory);
     }
 
     // The frame dumps above total ~58 MB and this sandbox's /tmp is a 64 MB tmpfs, so a
     // second run in the same sandbox used to start with /tmp full and fail elsewhere for
     // a reason that had nothing to do with the engine - AetherisDomHost's "render exits 0"
     // was a full disk, not a bad render. Clear them on the way out.
-    std::system("rm -rf /tmp/aetheris-*-frames");
+    run_shell("rm -rf /tmp/aetheris-*-frames");
 
 
     cleanup_frames();
