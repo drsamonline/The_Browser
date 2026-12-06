@@ -552,8 +552,8 @@ void CssParser::parse_block(std::vector<CssToken> const& tokens, size_t& positio
         rule.selectors = std::move(selectors);
         // Parse each selector once, here, rather than once per node at match time (row 3j).
         rule.compiled.reserve(rule.selectors.size());
-        for (auto const& selector : rule.selectors)
-            rule.compiled.push_back(compile_selector(selector));
+        for (auto const& rule_selector : rule.selectors)
+            rule.compiled.push_back(compile_selector(rule_selector));
         rule.source_order = source_order++;
 
         while (position < tokens.size() && tokens[position].type != CssTokenType::EndOfFile) {
@@ -610,8 +610,8 @@ void CssParser::parse_block(std::vector<CssToken> const& tokens, size_t& positio
         }
 
         if (!rule.selectors.empty()) {
-            for (auto const& selector : rule.selectors)
-                sheet.note_selector(selector);
+            for (auto const& rule_selector : rule.selectors)
+                sheet.note_selector(rule_selector);
             sheet.rules.push_back(std::move(rule));
         }
     }
