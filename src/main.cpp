@@ -3377,20 +3377,20 @@ int main(int argc, char* argv[]) {
                 frames = std::atoi(argv[++i]);
             if (i + 1 < argc && argv[i + 1][0] != '-')
                 frame_directory = argv[++i];
-            int click_x = -1;
-            int click_y = -1;
+            int window_click_x = -1;
+            int window_click_y = -1;
             if (i + 1 < argc && std::string(argv[i + 1]) == "--click") {
                 // Both spellings: `--click 200,50` matches --render, and
                 // `--click 200 50` reads better with a window's other options.
                 std::string value(argv[i + 2 < argc ? i + 2 : i + 1]);
                 auto comma = value.find(',');
                 if (comma != std::string::npos) {
-                    click_x = std::atoi(value.substr(0, comma).c_str());
-                    click_y = std::atoi(value.substr(comma + 1).c_str());
+                    window_click_x = std::atoi(value.substr(0, comma).c_str());
+                    window_click_y = std::atoi(value.substr(comma + 1).c_str());
                     i += 2;
                 } else if (i + 3 < argc) {
-                    click_x = std::atoi(argv[i + 2]);
-                    click_y = std::atoi(argv[i + 3]);
+                    window_click_x = std::atoi(argv[i + 2]);
+                    window_click_y = std::atoi(argv[i + 3]);
                     i += 3;
                 }
             }
@@ -3420,7 +3420,7 @@ int main(int argc, char* argv[]) {
                 focus_key_y = std::atoi(argv[i + 3]);
                 i += 3;
             }
-            return run_window(url, frames, frame_directory, click_x, click_y, key_to_press,
+            return run_window(url, frames, frame_directory, window_click_x, window_click_y, key_to_press,
                 move_x, move_y, press_x, press_y, focus_key_x, focus_key_y);
         }
         // Same page, but composited under the compact browser chrome.
