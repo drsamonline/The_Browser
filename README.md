@@ -1,7 +1,7 @@
 
 <!-- visual:start -->
 <p align="center">
-  <img src="assets/readme/card.svg" alt="The_Browser — Aetheris — an experimental C++ browser engine on a Ladybird/SerenityOS-derived codebase, built to learn how rendering works. Not production-ready." width="100%">
+  <img src="assets/readme/card.svg" alt="The_Browser: Aetheris - an experimental C++ browser engine on a Ladybird/SerenityOS-derived codebase, built to learn how rendering works. Not production-ready." width="100%">
 </p>
 <!-- visual:end -->
 ![Screenshot](docs/shot.png)
