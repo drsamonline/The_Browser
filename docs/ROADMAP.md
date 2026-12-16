@@ -212,4 +212,32 @@ and the docs and changelog state the capability and its limitations.
 
 ---
 
+## Finding — save page as one file, 2026-12-16
+
+**Asked for by the fleet's integration plan (P1-16).** Recorded here because the answer is a fact
+about this repository, not about the plan.
+
+**What exists today.** A download path — `LibWebView` has `TestFileDownloader` and
+`TestDownloadStore`, so a *file* named by a link can be fetched and stored. **Nothing assembles a
+page and its assets into one document**: there is no `save-complete`, no `single-file` mode and no
+`mhtml` writer anywhere in the tree.
+
+**What one file requires.** Every referenced asset — stylesheet, script, image, font, `srcset`
+candidate, `url()` inside CSS and one level of `@import` — resolved through the same fetch path the
+page used (which is what makes it honest: a CSP that blocked an asset at load must not be bypassed
+by the save), read, and replaced with a `data:` URI. Three refusals: an asset that cannot be
+resolved is left as a reference and counted; a `</script>` inside inlined code is escaped; an asset
+over a size cap is left with the reason.
+
+**Where the algorithm is written down and tested.** `drsamonline/All4ONE` `fef14f8` —
+`tools/single_file.py`, 20 tests, including the `</script>` escape and the confinement rule.
+
+**Why it is not done here yet.** It is C++, this repository builds with CMake and a compiler this
+machine does not have, and the acceptance rule above requires an end-to-end check through the real
+pipeline — not only a unit test. Writing it without compiling it would fail that rule. **Done
+when:** the mode exists, the CTest suite covers the four cases, and an end-to-end check saves a
+real page and opens the result with the network off.
+
+---
+
 *Aetheris Browser — roadmap. Authored and maintained by **Dr. Sohil Momin**.*
