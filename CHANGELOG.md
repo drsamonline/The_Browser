@@ -4,7 +4,11 @@
 
 All notable Aetheris-specific changes should be documented here. Upstream-derived changes should retain their original provenance and must not be presented as newly authored Aetheris work.
 
-## Unreleased
+## 1.0.0 — unreleased
+
+> `VERSION` is 1.0.0 and no release has been cut, so this section is both the first release and
+> the work in progress. It is named rather than left as "Unreleased" so that the version in
+> `VERSION` has a heading to match, which is what a changelog is for.
 
 - **Scrolling.** Wheel, PageUp/PageDown, Space, Home and End move the page; a proportional scrollbar is drawn in the content area; `Viewport` clamps the offset to the document. The offset is applied in the paint pass (`PaintExecutor::execute` takes a `PaintOffset`), so scrolling repaints without relaying out, and commands outside the surface are culled. `--render-window <url> out.ppm --scroll-y <px>` renders a scrolled view for headless inspection. Covered by `AetherisScrolling` and by new cases in `AetherisInputRouter`.
 - **Repaints no longer refetch.** `--window` kept no document between frames, so every repaint re-downloaded the page. The loaded `RenderDocument` is now cached until a navigation or reload sets the page dirty.
