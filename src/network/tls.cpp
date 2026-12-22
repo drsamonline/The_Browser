@@ -18,6 +18,11 @@
 // Windows has no OpenSSL-style CA bundle directory: SSL_CTX_set_default_verify_paths
 // finds nothing and every HTTPS site fails with "certificate verify failed".
 // Enumerate the Windows ROOT store into the SSL context instead.
+//
+// <io.h> is also Windows-only and is where `_dup` lives: MSVC does not declare it from
+// <unistd.h>, which does not exist there, so `connect_over()` below had no declaration and the
+// Windows job stopped at Build (C2039/C3861 on `_dup`, 2026-12-06).
+#include <io.h>
 #include <windows.h>
 #include <wincrypt.h>
 #else
