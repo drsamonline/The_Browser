@@ -59,7 +59,7 @@ int main(int argc, char* argv[])
         // zero bytes and failed this assertion for a reason that had nothing to do with
         // layout. The frame is 1024x768x3, so eight of them are 19 MB.
         std::string directory = "aetheris-incremental-frames";
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        reset_frames_directory(directory);
         auto repaint = run_window(binary,
             "<html><head><title>Incremental paint</title><style>body{margin:0}"
             "div{width:400px;height:100px;background:#0000ff}.on{background:#ff00ff}"
@@ -77,7 +77,7 @@ int main(int argc, char* argv[])
         require(frame_pixel(directory, 500, 34 + 50, outside), "the control pixel is readable");
         require(is_magenta(painted), "a skipped layout still repaints the new background");
         require(!is_magenta(outside), "and the paint stops where the box does");
-        std::system(("rm -rf " + directory).c_str());
+        run_shell("rm -rf " + directory);
     }
 
     // The layout key is a deny-list of paint-only properties, so a property the engine reads and
@@ -87,7 +87,7 @@ int main(int argc, char* argv[])
     // the list against what the engine reads, not by a test, which is why this one exists.
     {
         std::string directory = "aetheris-layout-key-frames";
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        reset_frames_directory(directory);
         auto gap = run_window(binary,
             "<html><head><title>Layout key gap</title><style>body{margin:0}"
             "#box{display:flex;width:400px;height:100px;background:#0000ff}"
@@ -115,7 +115,7 @@ int main(int argc, char* argv[])
         require(colour.status == 0, "the colour run exits cleanly");
         require(summary_count(colour.output, ", layouts: ") == 1,
             "a class change that only changes colour does not run the layout engine");
-        std::system(("rm -rf " + directory).c_str());
+        run_shell("rm -rf " + directory);
     }
 
     // Per-node layout: a subtree nothing restyled and that sits where it sat is copied from the
@@ -147,7 +147,7 @@ int main(int argc, char* argv[])
         // The control: growing the first row moves every row below it, so they cannot be reused
         // where they were and the pass must lay them out.
         std::string const directory = "aetheris-per-node-frames";
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        reset_frames_directory(directory);
         auto grow = run_window(binary,
             page + "</style></head><body><div id='first'>first</div>" + rows + "<script>"
                    "setTimeout(function () { document.getElementById('first').setAttribute('class', 'tall'); }, 5);"
@@ -165,7 +165,7 @@ int main(int argc, char* argv[])
         require(frame_pixel(directory, 200, 34 + 70, after_first), "the row-after pixel is readable");
         require(is_blue(inside_first), "the first row grew to 60 px");
         require(is_green(after_first), "and the rows below moved down with it");
-        std::system(("rm -rf " + directory).c_str());
+        run_shell("rm -rf " + directory);
     }
 
     // element.focus() and element.blur(). The request is recorded during script execution and performed
@@ -176,7 +176,7 @@ int main(int argc, char* argv[])
     // addEventListener('focus', ...) does not run (see CHECKLIST.md, open defects).
     {
         std::string const directory = "aetheris-focus-frames";
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        reset_frames_directory(directory);
         auto result = run_window(binary,
             "<html><head><title>Focus</title><style>body{margin:0}"
             "input{display:block;margin:0;padding:0;border:0;width:100px;height:20px;background:#00ff00}"
@@ -204,7 +204,7 @@ int main(int argc, char* argv[])
         int after[3] = { 0, 0, 0 };
         require(frame_pixel(directory, 50, 34 + 5, after), "the blurred control is readable");
         require(is_green(after), "element.blur() clears the focus state");
-        std::system(("rm -rf " + directory).c_str());
+        run_shell("rm -rf " + directory);
     }
 
     // Soft-wrap opportunities: an inline item breaks only where whitespace precedes it. Upstream:
@@ -305,7 +305,7 @@ int main(int argc, char* argv[])
     {
         std::string const directory = "aetheris-visibility-frames";
         // 1. Not painted, but still taking space.
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        reset_frames_directory(directory);
         auto result = run_window(binary,
             "<html><head><title>Visibility</title><style>body{margin:0}"
             "div{width:200px;height:20px;background:#00ff00}#h{visibility:hidden;background:#ff00ff}"
@@ -319,7 +319,7 @@ int main(int argc, char* argv[])
         require(is_green(after), "a visibility:hidden element still takes its space in the flow");
 
         // 2. A child that re-sets `visible` inside a hidden parent is painted.
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        reset_frames_directory(directory);
         auto nested = run_window(binary,
             "<html><head><title>Visibility child</title><style>body{margin:0}"
             "#h{visibility:hidden;width:200px;height:40px;background:#ff00ff}"
@@ -332,7 +332,7 @@ int main(int argc, char* argv[])
             "a child that sets visibility:visible is painted inside a hidden parent");
 
         // 3. The third clause of focusability.
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        reset_frames_directory(directory);
         auto focusable = run_window(binary,
             "<html><head><title>Visibility focus</title><style>body{margin:0}"
             "input{display:block;margin:0;padding:0;border:0;width:100px;height:20px;background:#00ff00}"
@@ -344,7 +344,7 @@ int main(int argc, char* argv[])
         int focused[3] = { 0, 0, 0 };
         require(frame_pixel(directory, 50, 34 + 5, focused), "the visibility focus pixel is readable");
         require(!is_magenta(focused), "a visibility:hidden control cannot be focused");
-        std::system(("rm -rf " + directory).c_str());
+        run_shell("rm -rf " + directory);
     }
 
     // A click focuses the nearest focusable ancestor, and moves nothing if there is none. Upstream's
@@ -369,7 +369,7 @@ int main(int argc, char* argv[])
             { "a click on a disabled button focuses nothing", "<button id='t' disabled>x</button>", false },
         };
         for (auto const& click_case : cases) {
-            std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+            reset_frames_directory(directory);
             std::string const html = "<html><head><title>Click focus</title><style>body{margin:0}"
                 "div,input,button,a{display:block;margin:0;padding:0;border:0;width:400px;height:20px;"
                 "background:#00ff00}:focus{background:#ff00ff}"
@@ -381,7 +381,7 @@ int main(int argc, char* argv[])
             require(frame_pixel(directory, 200, 44, rgb), "the click-focus pixel is readable");
             require(click_case.focused ? is_magenta(rgb) : !is_magenta(rgb), click_case.what);
         }
-        std::system(("rm -rf " + directory).c_str());
+        run_shell("rm -rf " + directory);
     }
 
     // focus() refuses a target that is not focusable, which is upstream's first move in the focusing
@@ -417,7 +417,7 @@ int main(int argc, char* argv[])
             { "focus() during load on a visible input is allowed", "<input id='t'>", true },
         };
         for (auto const& focus_case : cases) {
-            std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+            reset_frames_directory(directory);
             std::string const html = "<html><head><title>Focusable</title><style>body{margin:0}"
                 "div,button,input,a{display:block;margin:0;padding:0;border:0;width:100px;height:20px;"
                 "background:#00ff00}:focus{background:#ff00ff}"
@@ -438,7 +438,7 @@ int main(int argc, char* argv[])
             // green everywhere and failed on a correct engine.
             require(focus_case.focusable ? is_magenta(rgb) : !is_magenta(rgb), focus_case.what);
         }
-        std::system(("rm -rf " + directory).c_str());
+        run_shell("rm -rf " + directory);
     }
 
     // The URL components `location` exposes: origin, pathname, search, hash. Upstream serialises them

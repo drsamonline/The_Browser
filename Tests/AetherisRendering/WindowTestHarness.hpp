@@ -32,6 +32,27 @@ struct RunResult {
     std::string output;
 };
 
+// `std::system` is declared with `warn_unused_result` (glibc's `__wur`), so an
+// ignored status is a hard build failure under `-Werror` once `_FORTIFY_SOURCE`
+// is on: that is what reddened all three CI jobs on 2026-12-03, in four window
+// tests and in this harness. A cleanup that fails must not fail a passing test,
+// so the status is captured and reported rather than thrown away.
+inline int run_shell(std::string const& command)
+{
+    int const status = std::system(command.c_str());
+    if (status != 0)
+        std::fprintf(stderr, "note: shell command exited %d: %s\n", status, command.c_str());
+    return status;
+}
+
+// An empty frame directory, or the test reads the frames the previous run left
+// behind and asserts on them. Failing to reset it is a test failure, not a note.
+inline void reset_frames_directory(std::string const& directory)
+{
+    require(run_shell("rm -rf '" + directory + "' && mkdir -p '" + directory + "'") == 0,
+        "the frame directory is reset");
+}
+
 // Serves `page` on loopback, runs the binary against it with `extra_arguments`,
 // and returns its combined output and exit status. The server stops when the
 // listener is shut down, never on an idle timeout: a loaded machine must not be
@@ -47,7 +68,7 @@ inline std::vector<std::string>& frame_directories()
 inline void cleanup_frames()
 {
     for (auto const& directory : frame_directories())
-        std::system(("rm -rf '" + directory + "'").c_str());
+        run_shell("rm -rf '" + directory + "'");
     frame_directories().clear();
 }
 

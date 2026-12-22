@@ -15,7 +15,7 @@ int main(int argc, char* argv[])
     // `::after` is NOT asserted: it is generated and laid out but does not paint, which is row 3a5.
     {
         std::string const directory = "aetheris-generated-frames";
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        reset_frames_directory(directory);
         auto result = run_window(binary,
             "<html><head><title>Generated content</title><style>body{margin:0;font-size:24px}"
             "p{width:400px;height:30px;background:#ffffff}"
@@ -38,7 +38,7 @@ int main(int argc, char* argv[])
             if (yellow_first < 0 && rgb[0] > 200 && rgb[1] > 200 && rgb[2] < 100)
                 yellow_first = x;
         }
-        std::system(("rm -rf " + directory).c_str());
+        run_shell("rm -rf " + directory);
         require(magenta_first >= 0, "::before paints its text");
         require(yellow_first >= 0, "::after paints its text");
         require(magenta_first < yellow_first, "::before paints before ::after on the same line");
@@ -53,7 +53,7 @@ int main(int argc, char* argv[])
     // second. The box is 60x20 at document y 16, which is window y 50-70 below the 34 px chrome.
     {
         std::string const directory = "aetheris-empty-content-frames";
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        reset_frames_directory(directory);
         auto result = run_window(binary,
             "<html><head><title>Empty content</title><style>body{margin:0;font-size:24px}"
             "p{width:400px;height:40px;background:#ffffff}"
@@ -66,7 +66,7 @@ int main(int argc, char* argv[])
         require(frame_pixel(directory, 20, 55, generated), "the generated-content frame is readable");
         int absent[3] {};
         require(frame_pixel(directory, 20, 95, absent), "the second row is readable");
-        std::system(("rm -rf " + directory).c_str());
+        run_shell("rm -rf " + directory);
 
         require(is_magenta(generated), "content: '' generates a box");
         require(!is_magenta(absent), "content: none generates nothing");
@@ -81,7 +81,7 @@ int main(int argc, char* argv[])
     // 100 px div clamps to 266 - the target is visible at window y 468, not at the top.
     {
         std::string const directory = "aetheris-fragment-frames";
-        std::system(("rm -rf " + directory + " && mkdir -p " + directory).c_str());
+        reset_frames_directory(directory);
         std::string divs;
         for (int i = 0; i < 10; ++i)
             divs += i == 7 ? "<div id='target' style='background:#ff00ff'></div>" : "<div></div>";
@@ -100,7 +100,7 @@ int main(int argc, char* argv[])
 
         int target_pixel[3] {};
         require(frame_pixel(directory, 10, 468, target_pixel), "the fragment frame is readable");
-        std::system(("rm -rf " + directory).c_str());
+        run_shell("rm -rf " + directory);
 
         require(loaded_count == 1, "the document is not re-fetched for a fragment change");
         require(is_magenta(target_pixel), "the fragment target is scrolled into view");
